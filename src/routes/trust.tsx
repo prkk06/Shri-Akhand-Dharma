@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { createServerFn, useServerFn } from "@tanstack/react-start";
-import { Menu, X, ChevronLeft, ChevronRight, Mail, MapPin, Globe, ArrowRight } from "lucide-react";
+import { Menu, X, ChevronLeft, ChevronRight, Mail, MapPin, Globe, ArrowRight, Copy, Check } from "lucide-react";
 import ContactForm from "@/components/ContactForm";
 import { Button } from "@/components/ui/button";
 import heroBanner from "@/assets/trust/hero-banner.jpg";
@@ -443,6 +443,18 @@ function SectionLabel({ children, center = false }: { children: React.ReactNode;
 }
 
 function TrustPage() {
+  const [upiCopyStatus, setUpiCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+
+  const copyUpiId = async () => {
+    try {
+      await navigator.clipboard.writeText(donation.upiId);
+      setUpiCopyStatus("copied");
+    } catch {
+      setUpiCopyStatus("error");
+    }
+    window.setTimeout(() => setUpiCopyStatus("idle"), 2500);
+  };
+
   return (
     <div className="trust-page min-h-screen bg-ivory text-charcoal antialiased">
       <TrustHeader />
@@ -662,7 +674,24 @@ function TrustPage() {
               </div>
               <div className="sm:col-span-2 border-t border-gold/30 py-4">
                 <dt className="text-xs uppercase tracking-[0.2em] text-charcoal/65">UPI ID</dt>
-                <dd className="mt-2 break-all text-base sm:text-lg text-navy">{donation.upiId}</dd>
+                <dd className="mt-2 flex flex-col items-start gap-3 text-base sm:flex-row sm:items-center sm:text-lg text-navy">
+                  <span className="break-all">{donation.upiId}</span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={copyUpiId}
+                    aria-label={upiCopyStatus === "copied" ? "UPI ID copied" : "Copy UPI ID"}
+                    className="shrink-0 border-gold/50 text-navy hover:bg-gold/10"
+                  >
+                    {upiCopyStatus === "copied" ? <Check /> : <Copy />}
+                    {upiCopyStatus === "copied"
+                      ? "Copied"
+                      : upiCopyStatus === "error"
+                        ? "Copy unavailable"
+                        : "Copy UPI ID"}
+                  </Button>
+                </dd>
               </div>
             </dl>
             <a
