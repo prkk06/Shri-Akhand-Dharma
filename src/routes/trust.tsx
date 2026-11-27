@@ -164,7 +164,7 @@ const partner = {
 const donation = {
   upiId: "8791979613.eazypay@icici",
   upiLink:
-    "upi://pay?pa=8791979613.eazypay%40icici&pn=Shri%20Akhand%20Dharma%20Trust&cu=INR",
+    "upi://pay?pa=8791979613.eazypay@icici&pn=Shri%20Akhand%20Dharma%20Trust&cu=INR",
   accountName: "Shri Akhand Dharma Trust",
   accountNumber: "027405007812",
   ifsc: "ICIC0000274",
