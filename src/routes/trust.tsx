@@ -15,6 +15,7 @@ import ContactForm from "@/components/ContactForm";
 import { Button } from "@/components/ui/button";
 import heroBanner from "@/assets/trust/hero-banner.jpg";
 import logo from "@/assets/trust/sadt-trust-logo.png.asset.json";
+import donationQr from "@/assets/trust/sadt-trust-donation-qr.jpg.asset.json";
 
 export const Route = createFileRoute("/trust")({
   head: () => ({
@@ -63,6 +64,7 @@ const trustNavLinks = [
   { label: "Values", href: "/trust#values" },
   { label: "Gallery", href: "/trust/gallery" },
   { label: "Partner", href: "/trust#partner" },
+  { label: "Donate", href: "/trust#donate" },
   { label: "Contact", href: "/trust#contact" },
 ];
 
@@ -156,6 +158,18 @@ const partner = {
     "Global Indian Communities",
     "Technology & Infrastructure Partners",
   ],
+};
+
+// ---- Donations -------------------------------------------------------------
+const donation = {
+  upiId: "8791979613.eazypay@icici",
+  upiLink:
+    "upi://pay?pa=8791979613.eazypay%40icici&pn=Shri%20Akhand%20Dharma%20Trust&cu=INR",
+  accountName: "Shri Akhand Dharma Trust",
+  accountNumber: "027405007812",
+  ifsc: "ICIC0000274",
+  bank: "ICICI Bank",
+  branch: "Bhuteshwar Branch, Mathura",
 };
 
 // ---- Contact & footer -----------------------------------------------------
@@ -602,6 +616,61 @@ function TrustPage() {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* DONATIONS */}
+      <section id="donate" className="section-pad bg-beige scroll-mt-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 grid lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+          <div className="lg:col-span-4 flex justify-center">
+            <div className="w-full max-w-[340px] overflow-hidden rounded-md border border-gold/50 bg-ivory p-2 shadow-[var(--shadow-card)]">
+              <img
+                src={donationQr.url}
+                alt="UPI payment QR code for Shri Akhand Dharma Trust"
+                className="block h-auto w-full rounded-sm"
+                loading="lazy"
+              />
+            </div>
+          </div>
+          <div className="lg:col-span-8 min-w-0">
+            <SectionLabel>{"Support the Trust"}</SectionLabel>
+            <h2 className="mt-5 sm:mt-6 font-display font-semibold text-3xl sm:text-4xl md:text-5xl text-navy leading-tight">
+              Support Our Mission
+            </h2>
+            <p className="mt-5 sm:mt-6 max-w-3xl text-[17px] sm:text-lg leading-relaxed text-charcoal/85">
+              Scan the QR code with your UPI app, or make a bank transfer using the details below.
+            </p>
+            <dl className="mt-7 sm:mt-8 grid sm:grid-cols-2 gap-x-8">
+              <div className="border-t border-gold/30 py-4">
+                <dt className="text-xs uppercase tracking-[0.2em] text-charcoal/65">Account Name</dt>
+                <dd className="mt-2 text-base sm:text-lg text-navy">{donation.accountName}</dd>
+              </div>
+              <div className="border-t border-gold/30 py-4">
+                <dt className="text-xs uppercase tracking-[0.2em] text-charcoal/65">Account Number</dt>
+                <dd className="mt-2 text-base sm:text-lg text-navy">{donation.accountNumber}</dd>
+              </div>
+              <div className="border-t border-gold/30 py-4">
+                <dt className="text-xs uppercase tracking-[0.2em] text-charcoal/65">IFSC Code</dt>
+                <dd className="mt-2 text-base sm:text-lg text-navy">{donation.ifsc}</dd>
+              </div>
+              <div className="border-t border-gold/30 py-4">
+                <dt className="text-xs uppercase tracking-[0.2em] text-charcoal/65">Bank & Branch</dt>
+                <dd className="mt-2 text-base sm:text-lg text-navy">
+                  {donation.bank}, {donation.branch}
+                </dd>
+              </div>
+              <div className="sm:col-span-2 border-t border-gold/30 py-4">
+                <dt className="text-xs uppercase tracking-[0.2em] text-charcoal/65">UPI ID</dt>
+                <dd className="mt-2 break-all text-base sm:text-lg text-navy">{donation.upiId}</dd>
+              </div>
+            </dl>
+            <a
+              href={donation.upiLink}
+              className="mt-3 inline-flex items-center justify-center gap-2 rounded-md bg-navy px-6 py-3.5 font-medium text-navy-foreground transition-colors hover:bg-navy/90"
+            >
+              Donate via UPI <ArrowRight size={17} />
+            </a>
           </div>
         </div>
       </section>
