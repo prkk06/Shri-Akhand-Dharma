@@ -5,4 +5,4 @@
 - [x] New hero banner image for the website
 - [x] Uniform header menu on all pages (single shared menu)
 - [x] Home page photo carousel (5 Drive images, 6s, click → Gallery) before About
-- [ ] Add a copy UPI ID option to the Trust donation section beside the existing QR and UPI payment button
+- [x] Add a copy UPI ID option and app chooser to the Trust donation section beside the existing QR

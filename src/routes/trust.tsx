@@ -13,6 +13,13 @@ import { createServerFn, useServerFn } from "@tanstack/react-start";
 import { Menu, X, ChevronLeft, ChevronRight, Mail, MapPin, Globe, ArrowRight, Copy, Check } from "lucide-react";
 import ContactForm from "@/components/ContactForm";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import heroBanner from "@/assets/trust/hero-banner.jpg";
 import logo from "@/assets/trust/sadt-trust-logo.png.asset.json";
 import donationQr from "@/assets/trust/sadt-trust-donation-qr.jpg.asset.json";
@@ -163,14 +170,27 @@ const partner = {
 // ---- Donations -------------------------------------------------------------
 const donation = {
   upiId: "8791979613.eazypay@icici",
-  upiLink:
-    "upi://pay?pa=8791979613.eazypay@icici&pn=Shri%20Akhand%20Dharma%20Trust&cu=INR",
   accountName: "Shri Akhand Dharma Trust",
   accountNumber: "027405007812",
   ifsc: "ICIC0000274",
   bank: "ICICI Bank",
   branch: "Bhuteshwar Branch, Mathura",
 };
+
+const upiAppOptions = [
+  {
+    name: "Google Pay",
+    href: `tez://upi/pay?pa=${donation.upiId}&pn=Shri%20Akhand%20Dharma%20Trust&cu=INR`,
+  },
+  {
+    name: "PhonePe",
+    href: `phonepe://pay?pa=${donation.upiId}&pn=Shri%20Akhand%20Dharma%20Trust&cu=INR`,
+  },
+  {
+    name: "Paytm",
+    href: `paytmmp://pay?pa=${donation.upiId}&pn=Shri%20Akhand%20Dharma%20Trust&cu=INR`,
+  },
+];
 
 // ---- Contact & footer -----------------------------------------------------
 const contact = {
@@ -444,6 +464,7 @@ function SectionLabel({ children, center = false }: { children: React.ReactNode;
 
 function TrustPage() {
   const [upiCopyStatus, setUpiCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+  const [donationDialogOpen, setDonationDialogOpen] = useState(false);
 
   const copyUpiId = async () => {
     try {
@@ -457,6 +478,44 @@ function TrustPage() {
 
   return (
     <div className="trust-page min-h-screen bg-ivory text-charcoal antialiased">
+      <Dialog open={donationDialogOpen} onOpenChange={setDonationDialogOpen}>
+        <DialogContent className="max-w-sm border-gold/40 bg-ivory text-charcoal">
+          <DialogHeader>
+            <DialogTitle className="font-display text-xl text-navy">Choose your UPI app</DialogTitle>
+            <DialogDescription className="text-charcoal/75">
+              Select an app to pay Shri Akhand Dharma Trust.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3">
+            {upiAppOptions.map((app) => (
+              <Button
+                key={app.name}
+                asChild
+                variant="outline"
+                className="h-12 justify-between border-gold/50 text-navy hover:bg-gold/10"
+              >
+                <a href={app.href} onClick={() => setDonationDialogOpen(false)}>
+                  {app.name}<ArrowRight />
+                </a>
+              </Button>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 justify-between border-gold/50 text-navy hover:bg-gold/10"
+              onClick={copyUpiId}
+            >
+              {upiCopyStatus === "copied"
+                ? "UPI ID copied"
+                : upiCopyStatus === "error"
+                  ? "Copy unavailable"
+                  : "Copy UPI ID"}
+              {upiCopyStatus === "copied" ? <Check /> : <Copy />}
+            </Button>
+          </div>
+          <p className="text-sm text-charcoal/70">You can also scan the QR code shown on this page.</p>
+        </DialogContent>
+      </Dialog>
       <TrustHeader />
 
       {/* HERO */}
@@ -694,12 +753,13 @@ function TrustPage() {
                 </dd>
               </div>
             </dl>
-            <a
-              href={donation.upiLink}
-              className="mt-3 inline-flex items-center justify-center gap-2 rounded-md bg-navy px-6 py-3.5 font-medium text-navy-foreground transition-colors hover:bg-navy/90"
+            <Button
+              type="button"
+              className="mt-3 h-auto bg-navy px-6 py-3.5 font-medium text-navy-foreground hover:bg-navy/90"
+              onClick={() => setDonationDialogOpen(true)}
             >
               Donate via UPI <ArrowRight size={17} />
-            </a>
+            </Button>
           </div>
         </div>
       </section>
