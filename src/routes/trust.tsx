@@ -177,18 +177,20 @@ const donation = {
   branch: "Bhuteshwar Branch, Mathura",
 };
 
+const upiPaymentParams = `pa=${donation.upiId}&pn=${encodeURIComponent(donation.accountName)}&cu=INR`;
+
 const upiAppOptions = [
   {
     name: "Google Pay",
-    href: `tez://upi/pay?pa=${donation.upiId}&pn=Shri%20Akhand%20Dharma%20Trust&cu=INR`,
+    href: `tez://upi/pay?${upiPaymentParams}`,
   },
   {
     name: "PhonePe",
-    href: `phonepe://pay?pa=${donation.upiId}&pn=Shri%20Akhand%20Dharma%20Trust&cu=INR`,
+    href: `phonepe://pay?${upiPaymentParams}`,
   },
   {
     name: "Paytm",
-    href: `paytmmp://pay?pa=${donation.upiId}&pn=Shri%20Akhand%20Dharma%20Trust&cu=INR`,
+    href: `paytmmp://pay?${upiPaymentParams}`,
   },
 ];
 
@@ -467,9 +469,32 @@ function TrustPage() {
   const [donationDialogOpen, setDonationDialogOpen] = useState(false);
 
   const copyUpiId = async () => {
+    let copied = false;
+
     try {
-      await navigator.clipboard.writeText(donation.upiId);
-      setUpiCopyStatus("copied");
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(donation.upiId);
+          copied = true;
+        } catch {
+          // Use the browser-compatible fallback below.
+        }
+      }
+
+      if (!copied) {
+        const textarea = document.createElement("textarea");
+        textarea.value = donation.upiId;
+        textarea.setAttribute("readonly", "");
+        textarea.className = "fixed left-0 top-0 h-px w-px opacity-0";
+        textarea.tabIndex = -1;
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        copied = document.execCommand("copy");
+        textarea.remove();
+      }
+
+      setUpiCopyStatus(copied ? "copied" : "error");
     } catch {
       setUpiCopyStatus("error");
     }
@@ -483,9 +508,12 @@ function TrustPage() {
           <DialogHeader>
             <DialogTitle className="font-display text-xl text-navy">Choose your UPI app</DialogTitle>
             <DialogDescription className="text-charcoal/75">
-              Select an app to pay Shri Akhand Dharma Trust.
+              Choose an installed app to pay Shri Akhand Dharma Trust, or copy the UPI ID below.
             </DialogDescription>
           </DialogHeader>
+          <p className="break-all rounded-md border border-gold/30 bg-beige px-3 py-2 text-sm font-medium text-navy" aria-label="Trust UPI ID">
+            {donation.upiId}
+          </p>
           <div className="grid gap-3">
             {upiAppOptions.map((app) => (
               <Button
@@ -504,6 +532,7 @@ function TrustPage() {
               variant="outline"
               className="h-12 justify-between border-gold/50 text-navy hover:bg-gold/10"
               onClick={copyUpiId}
+              aria-live="polite"
             >
               {upiCopyStatus === "copied"
                 ? "UPI ID copied"
@@ -741,6 +770,7 @@ function TrustPage() {
                     size="sm"
                     onClick={copyUpiId}
                     aria-label={upiCopyStatus === "copied" ? "UPI ID copied" : "Copy UPI ID"}
+                    aria-live="polite"
                     className="shrink-0 border-gold/50 text-navy hover:bg-gold/10"
                   >
                     {upiCopyStatus === "copied" ? <Check /> : <Copy />}
