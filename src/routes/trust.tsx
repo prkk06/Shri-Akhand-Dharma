@@ -10,9 +10,25 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { createServerFn, useServerFn } from "@tanstack/react-start";
-import { Menu, X, ChevronLeft, ChevronRight, Mail, MapPin, Globe, ArrowRight, Copy, Check } from "lucide-react";
+import {
+  Menu,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Mail,
+  MapPin,
+  Globe,
+  ArrowRight,
+  Copy,
+  Check,
+  QrCode,
+  Smartphone,
+  Landmark,
+  ReceiptText,
+} from "lucide-react";
 import ContactForm from "@/components/ContactForm";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
@@ -465,16 +481,16 @@ function SectionLabel({ children, center = false }: { children: React.ReactNode;
 }
 
 function TrustPage() {
-  const [upiCopyStatus, setUpiCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+  const [copyStatuses, setCopyStatuses] = useState<Record<string, "copied" | "error" | undefined>>({});
   const [donationDialogOpen, setDonationDialogOpen] = useState(false);
 
-  const copyUpiId = async () => {
+  const copyDonationValue = async (value: string, key: string) => {
     let copied = false;
 
     try {
       if (navigator.clipboard?.writeText) {
         try {
-          await navigator.clipboard.writeText(donation.upiId);
+          await navigator.clipboard.writeText(value);
           copied = true;
         } catch {
           // Use the browser-compatible fallback below.
@@ -483,7 +499,7 @@ function TrustPage() {
 
       if (!copied) {
         const textarea = document.createElement("textarea");
-        textarea.value = donation.upiId;
+        textarea.value = value;
         textarea.setAttribute("readonly", "");
         textarea.className = "fixed left-0 top-0 h-px w-px opacity-0";
         textarea.tabIndex = -1;
@@ -494,55 +510,169 @@ function TrustPage() {
         textarea.remove();
       }
 
-      setUpiCopyStatus(copied ? "copied" : "error");
+      setCopyStatuses((current) => ({ ...current, [key]: copied ? "copied" : "error" }));
     } catch {
-      setUpiCopyStatus("error");
+      setCopyStatuses((current) => ({ ...current, [key]: "error" }));
     }
-    window.setTimeout(() => setUpiCopyStatus("idle"), 2500);
+    window.setTimeout(() => {
+      setCopyStatuses((current) => ({ ...current, [key]: undefined }));
+    }, 2500);
   };
+
+  const renderCopyButton = (value: string, key: string, label: string) => {
+    const status = copyStatuses[key];
+
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => copyDonationValue(value, key)}
+        aria-label={status === "copied" ? `${label} copied` : `Copy ${label}`}
+        aria-live="polite"
+        className="shrink-0 border-gold/50 text-navy hover:bg-gold/10"
+      >
+        {status === "copied" ? <Check /> : <Copy />}
+        {status === "copied" ? "Copied" : status === "error" ? "Copy unavailable" : `Copy ${label}`}
+      </Button>
+    );
+  };
+
+  const receiptEmail = `mailto:${contact.email}?subject=${encodeURIComponent("Donation acknowledgement request")}&body=${encodeURIComponent(
+    "Namaste Shri Akhand Dharma Trust,\n\nI have made a donation and would like to request an acknowledgement or receipt.\n\nDonor name:\nDonation date:\nAmount:\nUPI transaction ID / UTR:\nContact number:\n\nI have attached my payment confirmation, if available.\n",
+  )}`;
 
   return (
     <div className="trust-page min-h-screen bg-ivory text-charcoal antialiased">
       <Dialog open={donationDialogOpen} onOpenChange={setDonationDialogOpen}>
-        <DialogContent className="max-w-sm border-gold/40 bg-ivory text-charcoal">
-          <DialogHeader>
-            <DialogTitle className="font-display text-xl text-navy">Choose your UPI app</DialogTitle>
+        <DialogContent className="max-h-[92dvh] max-w-2xl overflow-y-auto border-gold/40 bg-ivory p-4 text-charcoal sm:p-6">
+          <DialogHeader className="pr-8">
+            <DialogTitle className="font-display text-xl text-navy sm:text-2xl">Ways to Donate</DialogTitle>
             <DialogDescription className="text-charcoal/75">
-              Choose an installed app to pay Shri Akhand Dharma Trust, or copy the UPI ID below.
+              Choose UPI, scan the QR code, transfer through your bank, or request a donation acknowledgement.
             </DialogDescription>
           </DialogHeader>
-          <p className="break-all rounded-md border border-gold/30 bg-beige px-3 py-2 text-sm font-medium text-navy" aria-label="Trust UPI ID">
-            {donation.upiId}
-          </p>
-          <div className="grid gap-3">
-            {upiAppOptions.map((app) => (
-              <Button
-                key={app.name}
-                asChild
-                variant="outline"
-                className="h-12 justify-between border-gold/50 text-navy hover:bg-gold/10"
-              >
-                <a href={app.href} onClick={() => setDonationDialogOpen(false)}>
-                  {app.name}<ArrowRight />
+
+          <Tabs defaultValue="upi" className="mt-1">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 bg-beige p-1 sm:grid-cols-4">
+              <TabsTrigger value="upi" className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm">
+                <Smartphone className="mr-1.5 h-4 w-4" /> UPI
+              </TabsTrigger>
+              <TabsTrigger value="qr" className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm">
+                <QrCode className="mr-1.5 h-4 w-4" /> QR Code
+              </TabsTrigger>
+              <TabsTrigger value="bank" className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm">
+                <Landmark className="mr-1.5 h-4 w-4" /> Net Banking
+              </TabsTrigger>
+              <TabsTrigger value="receipt" className="min-w-0 whitespace-normal px-2 py-2 text-xs sm:text-sm">
+                <ReceiptText className="mr-1.5 h-4 w-4" /> Receipt
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="upi" className="mt-5 space-y-4">
+              <div>
+                <h3 className="font-display text-lg font-semibold text-navy">Pay with a UPI app</h3>
+                <p className="mt-1 text-sm leading-relaxed text-charcoal/75">
+                  UPI ID: <span className="break-all font-medium text-navy">{donation.upiId}</span>
+                </p>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {upiAppOptions.map((app) => (
+                  <Button
+                    key={app.name}
+                    asChild
+                    variant="outline"
+                    className="h-11 justify-between border-gold/50 text-navy hover:bg-gold/10"
+                  >
+                    <a href={app.href} onClick={() => setDonationDialogOpen(false)}>
+                      {app.name}<ArrowRight />
+                    </a>
+                  </Button>
+                ))}
+              </div>
+              {renderCopyButton(donation.upiId, "upi", "UPI ID")}
+              <p className="text-sm leading-relaxed text-charcoal/70">
+                If a UPI payment is declined by the receiving account or app, use the Net Banking option instead.
+              </p>
+            </TabsContent>
+
+            <TabsContent value="qr" className="mt-5">
+              <div className="grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_220px] sm:gap-8">
+                <div>
+                  <h3 className="font-display text-lg font-semibold text-navy">Scan to pay</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-charcoal/75">
+                    Open a UPI app on your phone and scan this code. If you are viewing the page on your phone, save or open the QR code on another device to scan it.
+                  </p>
+                  <p className="mt-3 break-all text-sm text-navy">UPI ID: {donation.upiId}</p>
+                  <div className="mt-4">{renderCopyButton(donation.upiId, "upi-qr", "UPI ID")}</div>
+                </div>
+                <div className="mx-auto w-full max-w-[220px] overflow-hidden rounded-md border border-gold/50 bg-white p-2 shadow-[var(--shadow-card)]">
+                  <img
+                    src={donationQr.url}
+                    alt="UPI payment QR code for Shri Akhand Dharma Trust"
+                    className="block h-auto w-full rounded-sm"
+                  />
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="bank" className="mt-5 space-y-4">
+              <div>
+                <h3 className="font-display text-lg font-semibold text-navy">Bank transfer details</h3>
+                <p className="mt-1 text-sm text-charcoal/75">For NEFT, IMPS or RTGS transfer to the Trust account.</p>
+              </div>
+              <dl className="grid gap-x-6 sm:grid-cols-2">
+                <div className="border-t border-gold/30 py-3">
+                  <dt className="text-xs uppercase tracking-[0.15em] text-charcoal/65">Account Name</dt>
+                  <dd className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-navy">
+                    <span>{donation.accountName}</span>
+                    {renderCopyButton(donation.accountName, "account-name", "Account Name")}
+                  </dd>
+                </div>
+                <div className="border-t border-gold/30 py-3">
+                  <dt className="text-xs uppercase tracking-[0.15em] text-charcoal/65">Account Number</dt>
+                  <dd className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-navy">
+                    <span>{donation.accountNumber}</span>
+                    {renderCopyButton(donation.accountNumber, "account-number", "Account Number")}
+                  </dd>
+                </div>
+                <div className="border-t border-gold/30 py-3">
+                  <dt className="text-xs uppercase tracking-[0.15em] text-charcoal/65">IFSC Code</dt>
+                  <dd className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-navy">
+                    <span>{donation.ifsc}</span>
+                    {renderCopyButton(donation.ifsc, "ifsc", "IFSC Code")}
+                  </dd>
+                </div>
+                <div className="border-t border-gold/30 py-3">
+                  <dt className="text-xs uppercase tracking-[0.15em] text-charcoal/65">Bank & Branch</dt>
+                  <dd className="mt-2 text-sm font-medium text-navy">{donation.bank}, {donation.branch}</dd>
+                </div>
+              </dl>
+            </TabsContent>
+
+            <TabsContent value="receipt" className="mt-5 space-y-4">
+              <div>
+                <h3 className="font-display text-lg font-semibold text-navy">Request an acknowledgement or receipt</h3>
+                <p className="mt-2 text-sm leading-relaxed text-charcoal/75">
+                  After transferring, email the Trust with your name, donation date and amount, UPI transaction reference or UTR, and contact number. Attach a payment confirmation if available.
+                </p>
+              </div>
+              <div className="rounded-md border border-gold/30 bg-beige p-4">
+                <div className="text-xs uppercase tracking-[0.15em] text-charcoal/65">Email the Trust</div>
+                <a href={`mailto:${contact.email}`} className="mt-2 inline-block break-all font-medium text-navy underline underline-offset-4">
+                  {contact.email}
+                </a>
+              </div>
+              <Button asChild className="h-11 bg-navy text-navy-foreground hover:bg-navy/90">
+                <a href={receiptEmail}>
+                  <Mail /> Email donation details
                 </a>
               </Button>
-            ))}
-            <Button
-              type="button"
-              variant="outline"
-              className="h-12 justify-between border-gold/50 text-navy hover:bg-gold/10"
-              onClick={copyUpiId}
-              aria-live="polite"
-            >
-              {upiCopyStatus === "copied"
-                ? "UPI ID copied"
-                : upiCopyStatus === "error"
-                  ? "Copy unavailable"
-                  : "Copy UPI ID"}
-              {upiCopyStatus === "copied" ? <Check /> : <Copy />}
-            </Button>
-          </div>
-          <p className="text-sm text-charcoal/70">You can also scan the QR code shown on this page.</p>
+              <p className="text-xs leading-relaxed text-charcoal/65">
+                The Trust will review the payment details and respond about your acknowledgement or receipt.
+              </p>
+            </TabsContent>
+          </Tabs>
         </DialogContent>
       </Dialog>
       <TrustHeader />
@@ -768,15 +898,15 @@ function TrustPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={copyUpiId}
-                    aria-label={upiCopyStatus === "copied" ? "UPI ID copied" : "Copy UPI ID"}
+                    onClick={() => copyDonationValue(donation.upiId, "upi-section")}
+                    aria-label={copyStatuses["upi-section"] === "copied" ? "UPI ID copied" : "Copy UPI ID"}
                     aria-live="polite"
                     className="shrink-0 border-gold/50 text-navy hover:bg-gold/10"
                   >
-                    {upiCopyStatus === "copied" ? <Check /> : <Copy />}
-                    {upiCopyStatus === "copied"
+                    {copyStatuses["upi-section"] === "copied" ? <Check /> : <Copy />}
+                    {copyStatuses["upi-section"] === "copied"
                       ? "Copied"
-                      : upiCopyStatus === "error"
+                      : copyStatuses["upi-section"] === "error"
                         ? "Copy unavailable"
                         : "Copy UPI ID"}
                   </Button>
@@ -788,7 +918,7 @@ function TrustPage() {
               className="mt-3 h-auto bg-navy px-6 py-3.5 font-medium text-navy-foreground hover:bg-navy/90"
               onClick={() => setDonationDialogOpen(true)}
             >
-              Donate via UPI <ArrowRight size={17} />
+              Donate Now <ArrowRight size={17} />
             </Button>
           </div>
         </div>
