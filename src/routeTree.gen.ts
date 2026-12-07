@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FundersRouteImport } from './routes/funders'
 import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as ImpactReportRouteImport } from './routes/impact-report'
 import { Route as TrustRouteImport } from './routes/trust'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as TrustGalleryRouteImport } from './routes/trust_.gallery'
@@ -43,6 +44,11 @@ const GalleryRoute = GalleryRouteImport.update({
   path: '/gallery',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ImpactReportRoute = ImpactReportRouteImport.update({
+  id: '/impact-report',
+  path: '/impact-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrustRoute = TrustRouteImport.update({
   id: '/trust',
   path: '/trust',
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/funders': typeof FundersRoute
   '/gallery': typeof GalleryRoute
+  '/impact-report': typeof ImpactReportRoute
   '/trust': typeof TrustRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/trust/gallery': typeof TrustGalleryRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/funders': typeof FundersRoute
   '/gallery': typeof GalleryRoute
+  '/impact-report': typeof ImpactReportRoute
   '/trust': typeof TrustRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/trust/gallery': typeof TrustGalleryRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/funders': typeof FundersRoute
   '/gallery': typeof GalleryRoute
+  '/impact-report': typeof ImpactReportRoute
   '/trust': typeof TrustRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/trust_/gallery': typeof TrustGalleryRoute
@@ -103,6 +112,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/funders'
     | '/gallery'
+    | '/impact-report'
     | '/trust'
     | '/admin'
     | '/trust/gallery'
@@ -113,6 +123,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/funders'
     | '/gallery'
+    | '/impact-report'
     | '/trust'
     | '/admin'
     | '/trust/gallery'
@@ -124,6 +135,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/funders'
     | '/gallery'
+    | '/impact-report'
     | '/trust'
     | '/_authenticated/admin'
     | '/trust_/gallery'
@@ -136,6 +148,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   FundersRoute: typeof FundersRoute
   GalleryRoute: typeof GalleryRoute
+  ImpactReportRoute: typeof ImpactReportRoute
   TrustRoute: typeof TrustRoute
   TrustGalleryRoute: typeof TrustGalleryRoute
   ApiPublicDriveImageRoute: typeof ApiPublicDriveImageRoute
@@ -176,6 +189,13 @@ declare module '@tanstack/react-router' {
       path: '/gallery'
       fullPath: '/gallery'
       preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/impact-report': {
+      id: '/impact-report'
+      path: '/impact-report'
+      fullPath: '/impact-report'
+      preLoaderRoute: typeof ImpactReportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/trust': {
@@ -226,6 +246,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   FundersRoute: FundersRoute,
   GalleryRoute: GalleryRoute,
+  ImpactReportRoute: ImpactReportRoute,
   TrustRoute: TrustRoute,
   TrustGalleryRoute: TrustGalleryRoute,
   ApiPublicDriveImageRoute: ApiPublicDriveImageRoute,
